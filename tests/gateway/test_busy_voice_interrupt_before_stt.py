@@ -69,7 +69,7 @@ async def test_busy_voice_note_interrupts_before_its_transcription_finishes(rout
     async def slow_clip(path, *_stt):  # a long voice note: STT holds until the test releases it
         stt_calls.append(path)
         await release.wait()
-        return "stop that", f'"stop that"\n[User sent audio: {path}]'
+        return "stop that", f'"stop that"\n[User sent audio (already transcribed above; do not re-transcribe): {path}]'
 
     monkeypatch.setattr(runner, "_transcribe_one_clip", slow_clip)
     signal = asyncio.ensure_future(_interrupt_via(route, runner, event, source, adapter, agent, key))

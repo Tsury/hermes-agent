@@ -2,7 +2,7 @@
 
 The pending-STT cache (``_gateway_pending_stt_text``) is built before the routed turn moves the
 recording into the routed profile's cache (``rehome_inbound_media``), and it replaces ``event.text``
-for that turn, so its ``[User sent audio: <path>]`` marker must follow the move.
+for that turn, so its audio marker's path must follow the move.
 """
 
 from __future__ import annotations
@@ -54,4 +54,4 @@ async def test_queued_voice_transcript_marker_follows_the_rehomed_recording(two_
 
     moved = b / "cache" / "audio" / "audio_0123.ogg"
     assert moved.is_file() and not clip.exists()
-    assert event._gateway_pending_stt_text == f'"two cartons"\n[User sent audio: {moved}]'
+    assert event._gateway_pending_stt_text == f'"two cartons"\n[User sent audio (already transcribed above; do not re-transcribe): {moved}]'

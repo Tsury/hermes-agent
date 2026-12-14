@@ -132,15 +132,13 @@ async def test_successful_transcription_keeps_the_audio_path():
 
 
 @pytest.mark.asyncio
-async def test_successful_transcription_uses_the_media_placeholder_grammar():
-    """The marker must be the one media consumers actually parse.
+async def test_successful_transcription_marks_the_clip_as_transcribed():
+    """The path marker must say the clip is already transcribed.
 
-    ``_build_media_placeholder`` emits ``[User sent audio: <path>]`` and
-    downstream consumers match on that. The stt-disabled branch emits prose
-    ("[The user sent a voice message: ...]") which no media parser matches — so
-    emitting the prose form here would put the path in front of the model while
-    leaving the attachment unrecoverable, a fix that looks right in the diff and
-    changes nothing for the consumer. This pins the grammar, not just the path.
+    ``_build_media_placeholder``'s bare ``[User sent audio: <path>]`` marks an
+    untranscribed clip. Reusing it after a successful transcription led a
+    tool-capable model to re-transcribe the audio itself, so this pins the
+    distinct label as well as the path.
     """
     from gateway.run import GatewayRunner
 
@@ -157,7 +155,7 @@ async def test_successful_transcription_uses_the_media_placeholder_grammar():
             ["/tmp/cache/audio/aud_abc123.ogg"],
         )
 
-    assert "[User sent audio: /tmp/cache/audio/aud_abc123.ogg]" in result
+    assert "[User sent audio (already transcribed above; do not re-transcribe): /tmp/cache/audio/aud_abc123.ogg]" in result
     assert "The user sent a voice message" not in result
 
 
@@ -185,7 +183,7 @@ async def test_transcript_precedes_the_media_marker():
             ["/tmp/cache/audio/aud_abc123.ogg"],
         )
 
-    assert result.index('"send fifty"') < result.index("[User sent audio:")
+    assert result.index('"send fifty"') < result.index("[User sent audio (already transcribed")
 
 
 @pytest.mark.asyncio
@@ -212,7 +210,7 @@ async def test_empty_transcript_still_emits_no_media_marker():
         )
 
     assert "empty or inaudible" in result
-    assert "[User sent audio:" not in result
+    assert "[User sent audio" not in result
     assert transcripts == []
 
 
@@ -247,6 +245,6 @@ async def test_each_clip_in_a_batch_keeps_its_own_path():
             list(transcripts_by_path),
         )
 
-    assert "[User sent audio: /tmp/cache/audio/aud_one.ogg]" in result
-    assert "[User sent audio: /tmp/cache/audio/aud_two.ogg]" in result
+    assert "[User sent audio (already transcribed above; do not re-transcribe): /tmp/cache/audio/aud_one.ogg]" in result
+    assert "[User sent audio (already transcribed above; do not re-transcribe): /tmp/cache/audio/aud_two.ogg]" in result
     assert transcripts == ["first clip", "second clip"]

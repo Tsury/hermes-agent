@@ -159,7 +159,7 @@ async def test_pending_voice_interrupt_reuses_transcript_and_echo():
             drain_transcripts,
         )
 
-    # The enriched text now carries the `[User sent audio: <path>]` marker on
+    # The enriched text now carries the `[User sent audio (...): <path>]` marker on
     # its own line after the quoted transcript, so assert on the transcript
     # prefix rather than exact equality. What this test pins is that the
     # transcript is reused rather than re-transcribed, and
@@ -219,7 +219,7 @@ async def test_monitor_to_drain_transcribes_and_echoes_pending_voice_once(
         )
 
     assert result["final_response"] == "follow-up complete"
-    # Same reason as above: tolerate the appended `[User sent audio: <path>]`
+    # Same reason as above: tolerate the appended `[User sent audio (...): <path>]`
     # line while still pinning that exactly two messages reached the agent, in
     # order, the second being the voice transcript.
     assert len(_PendingVoiceAgent.messages) == 2

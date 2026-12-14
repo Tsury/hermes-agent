@@ -143,9 +143,14 @@ def transcript_note(transcript: str, path: str) -> str:
     """The turn's note for a transcribed clip at *path* (the clip the turn holds, never the gate's).
     A plain quoted line: a "The user sent a voice message..." wrapper read as a meta-instruction and
     made the LLM comment on voice mode instead. The path follows on its own line, as every failure
-    branch keeps it: ``content`` is the only record of where the audio lives, in
-    ``_build_media_placeholder``'s marker grammar so a consumer parsing media markers finds it."""
-    return f'"{transcript}"\n[User sent audio: {GatewayInboundTranscriptionMixin._agent_audio_path(path)}]'
+    branch keeps it: ``content`` is the only record of where the audio lives. Its label says the clip
+    is already transcribed: ``_build_media_placeholder``'s bare ``[User sent audio: <path>]`` marks an
+    untranscribed clip, and a model reading that here re-transcribed the audio with tools."""
+    return (
+        f'"{transcript}"\n'
+        f"[User sent audio (already transcribed above; do not re-transcribe): "
+        f"{GatewayInboundTranscriptionMixin._agent_audio_path(path)}]"
+    )
 
 
 class GatewayInboundTranscriptionMixin:
